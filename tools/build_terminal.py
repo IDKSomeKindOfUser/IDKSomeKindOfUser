@@ -23,10 +23,10 @@ THEMES = {
 }
 ABOUT = [
     ("Into", "AI that runs in the browser"),
-    ("Front end", "TypeScript, JavaScript, React, Next.js, Vite, HTML, CSS, SCSS"),
+    ("Front end", "TypeScript, React, Next.js, Vite"),
     ("Back end", "Node.js, Python, Supabase"),
     ("Databases", "PostgreSQL, MySQL, MongoDB"),
-    ("Also", "Redux Toolkit, Tailwind, Webpack, Vitest, Docker, Linux, Git, Vercel, Figma"),
+    ("Also", "Redux, Tailwind, Docker, Vitest"),
 ]
 BIO = "Full-stack developer. I like taking an idea all the way to a working product."
 
