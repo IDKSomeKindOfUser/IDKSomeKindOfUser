@@ -27,7 +27,6 @@ ABOUT = [
     ("Back end", "Node.js, Python, Supabase"),
     ("Databases", "PostgreSQL, MySQL, MongoDB"),
     ("Also", "Redux Toolkit, Tailwind, Webpack, Vitest, Docker, Linux, Git, Vercel, Figma"),
-    ("Building", "Prepka, Na sluh"),
 ]
 BIO = "Full-stack developer. I like taking an idea all the way to a working product."
 

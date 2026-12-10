@@ -3,7 +3,7 @@
   <source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="assets/terminal-dark-narrow.svg">
   <source media="(prefers-color-scheme: light) and (max-width: 600px)" srcset="assets/terminal-light-narrow.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/terminal-dark.svg">
-  <img src="assets/terminal-light.svg" alt="Terminal window. A pixel-art cat turns around next to the text: Alisher, full-stack developer. Into AI that runs in the browser. Front end TypeScript, React, Next.js, Vite. Back end Node.js, Supabase. Databases PostgreSQL, MySQL, MongoDB. Also Redux, Tailwind, Docker, Git. Building Prepka and Na sluh." width="860">
+  <img src="assets/terminal-light.svg" alt="Terminal window. A pixel-art cat turns around next to the text: Alisher, full-stack developer. Into AI that runs in the browser. Front end TypeScript, React, Next.js, Vite. Back end Node.js, Supabase. Databases PostgreSQL, MySQL, MongoDB. Also Redux, Tailwind, Docker, Git." width="860">
 </picture>
 </div>
 
