@@ -23,10 +23,10 @@ THEMES = {
 }
 ABOUT = [
     ("Into", "AI that runs in the browser"),
-    ("Front end", "TypeScript, React, Next.js, Vite"),
-    ("Back end", "Node.js, Supabase"),
+    ("Front end", "TypeScript, JavaScript, React, Next.js, Vite, HTML, CSS, SCSS"),
+    ("Back end", "Node.js, Python, Supabase"),
     ("Databases", "PostgreSQL, MySQL, MongoDB"),
-    ("Also", "Redux, Tailwind, Docker, Git"),
+    ("Also", "Redux Toolkit, Tailwind, Webpack, Vitest, Docker, Linux, Git, Vercel, Figma"),
     ("Building", "Prepka, Na sluh"),
 ]
 BIO = "Full-stack developer. I like taking an idea all the way to a working product."
@@ -129,13 +129,14 @@ def build(theme, narrow):
     y += lh
     for k, v in ABOUT:
         dots = "" if narrow else "." * (pad - len(k) - 2)
+        vl = wrap(v, cols - pad)
         reveal(
             g.text(tx, y, k, size, "a"),
             g.text(tx + (len(k) + 1) * cw, y, dots, size, "m"),
-            g.text(tx + pad * cw, y, v, size, "x"),
+            *[g.text(tx + pad * cw, y + i * lh, ln, size, "x") for i, ln in enumerate(vl)],
         )
         t += 0.12
-        y += lh
+        y += lh * len(vl)
     y += 14
     t += 0.3
     prompt("")
