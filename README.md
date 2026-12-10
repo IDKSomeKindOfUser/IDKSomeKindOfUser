@@ -7,14 +7,12 @@
 </picture>
 </div>
 
-## Pinned repos 📌
+### Pinned repos 📌
 
-<table>
-  <tr>
-    <td><a href="https://github.com/IDKSomeKindOfUser/meal-prep"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/tile-prepka-dark.svg?v=3"><img src="assets/tile-prepka-light.svg?v=3" alt="Prepka, a meal planner. Open the repository." width="410"></picture></a></td>
-    <td><a href="https://github.com/IDKSomeKindOfUser/na-sluh"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/tile-na-sluh-dark.svg?v=3"><img src="assets/tile-na-sluh-light.svg?v=3" alt="Na sluh, a podcast picker. Open the repository." width="410"></picture></a></td>
-  </tr>
-</table>
+<p align="center">
+<a href="https://github.com/IDKSomeKindOfUser/meal-prep"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/tile-prepka-dark.svg?v=3"><img src="assets/tile-prepka-light.svg?v=3" alt="Prepka, a meal planner. Open the repository." width="410"></picture></a>
+<a href="https://github.com/IDKSomeKindOfUser/na-sluh"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/tile-na-sluh-dark.svg?v=3"><img src="assets/tile-na-sluh-light.svg?v=3" alt="Na sluh, a podcast picker. Open the repository." width="410"></picture></a>
+</p>
 
 Both apps are in Russian.
 
