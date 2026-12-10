@@ -22,13 +22,13 @@ THEMES = {
     "light": dict(bg="#efe6ff", bar="#e2d4fb", line="#c9b3ee", text="#24143f", mute="#6b5a88", a="#6a36c9", b="#b3207a"),
 }
 ABOUT = [
-    ("Into", "AI that runs in the browser"),
     ("Front end", "TypeScript, React, Next.js, Vite"),
     ("Back end", "Node.js, Python, Supabase"),
     ("Databases", "PostgreSQL, MySQL, MongoDB"),
     ("Also", "Redux, Tailwind, Docker, Vitest"),
+    ("Boss", "the cat, approves commits for fish"),
 ]
-BIO = "Full-stack developer. I like taking an idea all the way to a working product."
+BIO = "Full-stack developer. If a chore annoys me twice, it becomes an app."
 
 
 class Glyphs:

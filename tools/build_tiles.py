@@ -1,24 +1,32 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["fonttools"]
+# dependencies = ["fonttools", "pillow"]
 # ///
-"""Собирает плитки проектов assets/tile-<проект>-<тема>.svg. Запуск: uv run tools/build_tiles.py
+"""Собирает плитки проектов assets/tile-<проект>-<тема>.webp и узкие -narrow.svg. Запуск: uv run tools/build_tiles.py
 
 Текст переведён в контуры (Segoe UI), чтобы плитка не зависела от шрифтов на чужом компьютере.
 """
 
+import base64
+import subprocess
+import tempfile
 from pathlib import Path
 
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.ttLib import TTFont
+from PIL import Image
 
 ASSETS = Path(__file__).resolve().parent.parent / "assets"
+SCREENS = Path(__file__).resolve().parent / "screens"
+CHROME = "C:/Program Files/Google/Chrome/Application/chrome.exe"
 FONTS = {400: "C:/Windows/Fonts/segoeui.ttf", 700: "C:/Windows/Fonts/segoeuib.ttf"}
 THEMES = {
     "dark": dict(bg="#17121f", line="#3a2b55", text="#e6edf3", mute="#a79bbd", a="#b794f6", b="#ff7ac6"),
     "light": dict(bg="#efe6ff", line="#c9b3ee", text="#24143f", mute="#5f4d7d", a="#6a36c9", b="#b3207a"),
 }
-W, H, PAD = 420, 240, 26
+W, H, PAD = 420, 240, 32
+GAP = 8  # половина зазора между плитками: прозрачное поле внутри картинки
+NW, NH, NPAD, NGAP = 172, 238, 16, 4  # узкая плитка для телефона и планшета
 
 
 class Type:
@@ -63,50 +71,13 @@ class Type:
         return lines
 
 
-def bar(x, y, w, h, fill, r=None):
-    return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{h / 2 if r is None else r}" fill="{fill}"/>'
-
-
-def phone_prepka(x, y, w):
-    s = x + 7
-    iw = w - 14
-    return "".join(
-        [
-            f'<rect x="{x}" y="{y}" width="{w}" height="220" rx="16" fill="#cfc4b6"/>',
-            f'<rect x="{s}" y="{y + 7}" width="{iw}" height="220" rx="11" fill="#f3ede4"/>',
-            bar(s + 10, y + 19, 8, 8, "#c0431a", 2),
-            bar(s + 23, y + 21, 28, 4, "#8a7a6b"),
-            bar(s + 10, y + 40, 62, 8, "#3a2a1f"),
-            bar(s + 10, y + 54, 78, 4, "#a89a8b"),
-            bar(s + 10, y + 68, 22, 12, "#c0431a"),
-            bar(s + 36, y + 68, 16, 12, "#e3d8ca"),
-            bar(s + 56, y + 68, 16, 12, "#e3d8ca"),
-            f'<rect x="{s + 8}" y="{y + 90}" width="{iw - 16}" height="70" rx="8" fill="#fbf8f3"/>',
-            f'<rect x="{s + 8}" y="{y + 90}" width="{iw - 16}" height="40" rx="8" fill="#8a5a3a"/>',
-            f'<rect x="{s + 8}" y="{y + 118}" width="{iw - 16}" height="12" fill="#8a5a3a"/>',
-            bar(s + 16, y + 140, 70, 6, "#3a2a1f"),
-            bar(s + 16, y + 151, 36, 4, "#a89a8b"),
-        ]
-    )
-
-
-def phone_nasluh(x, y, w):
-    s = x + 7
-    iw = w - 14
-    return "".join(
-        [
-            f'<rect x="{x}" y="{y}" width="{w}" height="220" rx="16" fill="#3a302a"/>',
-            f'<rect x="{s}" y="{y + 7}" width="{iw}" height="220" rx="11" fill="#1d1815"/>',
-            bar(s + 10, y + 20, 34, 8, "#efe3cc"),
-            f'<rect x="{s + 8}" y="{y + 38}" width="{iw - 16}" height="52" rx="8" fill="#6b3a6e"/>',
-            f'<circle cx="{s + 8 + (iw - 16) * 0.32:.1f}" cy="{y + 64}" r="7" fill="#9d7cc9"/>',
-            f'<circle cx="{s + 8 + (iw - 16) * 0.68:.1f}" cy="{y + 64}" r="7" fill="#9d7cc9"/>',
-            bar(s + 10, y + 100, 70, 7, "#efe3cc"),
-            bar(s + 10, y + 113, 44, 4, "#8f8378"),
-            f'<rect x="{s + 8}" y="{y + 126}" width="{iw - 16}" height="34" rx="8" fill="#e5a45a"/>',
-            bar(s + 16, y + 136, 62, 6, "#2a1c10"),
-            bar(s + 16, y + 148, 40, 4, "#6b4a28"),
-        ]
+def phone(key, p, x, y, w):
+    """Телефон с настоящим экраном приложения, низ уходит за край плитки."""
+    data = base64.b64encode((SCREENS / f"{key}.png").read_bytes()).decode()
+    return (
+        f'<rect x="{x}" y="{y}" width="{w}" height="300" rx="18" fill="{p["frame"]}"/>'
+        f'<clipPath id="s"><rect x="{x + 6}" y="{y + 6}" width="{w - 12}" height="300" rx="13"/></clipPath>'
+        f'<image clip-path="url(#s)" x="{x + 6}" y="{y + 6}" width="{w - 12}" href="data:image/png;base64,{data}"/>'
     )
 
 
@@ -115,46 +86,80 @@ PROJECTS = {
         name="Prepka",
         desc="A weekly menu, shopping list and cooking plan that fit your calories and budget.",
         stack="TypeScript · React · Supabase",
-        phone=phone_prepka,
+        frame="#cfc4b6",
+        side="left",
     ),
     "na-sluh": dict(
         name="Na sluh",
         desc="Four questions, three picks of what to listen to. One HTML file, works offline.",
         stack="JavaScript · PWA",
-        phone=phone_nasluh,
+        frame="#4a3d35",
+        side="right",
     ),
 }
 
 
-def build(key, p, theme):
-    c, t = THEMES[theme], Type()
-    col = 224  # ширина текстовой колонки
-    lines = t.wrap(p["desc"], 14, col)
-    body = [t.text(PAD, 62, p["name"], 28, "x", 700)]
-    y = 94
-    for ln in lines:
-        body.append(t.text(PAD, y, ln, 14, "m"))
-        y += 20
-    body.append(t.text(PAD, H - 62, p["stack"], 12, "a", 700))
-    body.append(t.text(PAD, H - 30, "View code \u2192", 13, "b", 700))
-    px, pw = 270, 124
+def save(key, p, theme, t, body, w, h, gap, art="", suffix=""):
+    c = THEMES[theme]
+    left = 0 if p["side"] == "left" else gap
     label = f"{p['name']}. {p['desc']} {p['stack'].replace(' · ', ', ')}."
+    box = f'<rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="12"'
     svg = (
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="{label}">'
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{w + gap}" height="{h}" viewBox="{-left} 0 {w + gap} {h}" role="img" aria-label="{label}">'
         f'<style>.x{{fill:{c["text"]}}}.m{{fill:{c["mute"]}}}.a{{fill:{c["a"]}}}.b{{fill:{c["b"]}}}</style>'
         f"<defs>{''.join(t.defs.values())}"
-        f'<clipPath id="k"><rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="12"/></clipPath></defs>'
-        f'<rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="12" fill="{c["bg"]}"/>'
-        f'<g clip-path="url(#k)">{p["phone"](px, 40, pw)}</g>'
-        f'{"".join(body)}'
-        f'<rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="12" fill="none" stroke="{c["line"]}"/></svg>'
+        f'<clipPath id="k">{box}/></clipPath></defs>'
+        f'{box} fill="{c["bg"]}"/><g clip-path="url(#k)">{art}</g>{"".join(body)}'
+        f'{box} fill="none" stroke="{c["line"]}"/></svg>'
     )
-    out = ASSETS / f"tile-{key}-{theme}.svg"
-    out.write_text(svg, encoding="utf-8")
-    print(out.name, len(svg) // 1024, "КБ", lines)
+    if suffix:
+        out = ASSETS / f"tile-{key}-{theme}{suffix}.svg"
+        out.write_text(svg, encoding="utf-8")
+    else:
+        out = raster(svg, f"tile-{key}-{theme}", w + gap, h)
+    print(out.name, out.stat().st_size // 1024, "КБ")
+
+
+def raster(svg, name, w, h):
+    """Плитка со снимком экрана: GitHub может не показать картинку внутри SVG, поэтому WebP в двойном размере."""
+    with tempfile.TemporaryDirectory() as tmp:
+        src, png = Path(tmp) / "t.svg", Path(tmp) / "t.png"
+        src.write_text(svg, encoding="utf-8")
+        subprocess.run(
+            [CHROME, "--headless", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=2",
+             "--default-background-color=00000000", f"--window-size={w},{h}", f"--screenshot={png}", src.as_uri()],
+            check=True, capture_output=True, timeout=60,
+        )  # fmt: skip
+        out = ASSETS / f"{name}.webp"
+        Image.open(png).save(out, quality=92, method=6)
+    return out
+
+
+def wide(key, p, theme):
+    t, pw = Type(), 148
+    px = W - PAD - pw
+    body = [t.text(PAD, PAD + 20, p["name"], 28, "x", 700)]
+    for i, ln in enumerate(t.wrap(p["desc"], 14, px - PAD - 16)):
+        body.append(t.text(PAD, 84 + i * 20, ln, 14, "m"))
+    body.append(t.text(PAD, H - PAD - 30, p["stack"], 12, "a", 700))
+    body.append(t.text(PAD, H - PAD, "Try it \u2192", 13, "b", 700))
+    save(key, p, theme, t, body, W, H, GAP, phone(key, p, px, PAD, pw))
+
+
+def narrow(key, p, theme):
+    t, col = Type(), NW - 2 * NPAD
+    body = [t.text(NPAD, NPAD + 16, p["name"], 22, "x", 700)]
+    for i, ln in enumerate(t.wrap(p["desc"], 13, col)):
+        body.append(t.text(NPAD, 58 + i * 18, ln, 13, "m"))
+    stack = t.wrap(p["stack"].replace(" · ", ", "), 12, col)
+    for i, ln in enumerate(stack):
+        body.append(t.text(NPAD, NH - NPAD - 28 - (len(stack) - 1 - i) * 16, ln, 12, "a", 700))
+    body.append(t.text(NPAD, NH - NPAD, "Try it \u2192", 13, "b", 700))
+    save(key, p, theme, t, body, NW, NH, NGAP, suffix="-narrow")
 
 
 if __name__ == "__main__":
     for k, p in PROJECTS.items():
         for th in THEMES:
-            build(k, p, th)
+            wide(k, p, th)
+            narrow(k, p, th)
