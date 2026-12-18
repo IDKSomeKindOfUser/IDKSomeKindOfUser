@@ -82,19 +82,26 @@ def phone(key, p, x, y, w):
 
 
 PROJECTS = {
+    "remotable": dict(
+        name="Remotable",
+        desc="Remote jobs from ten boards, checked against your stack and your country.",
+        stack="TypeScript · Next.js · PostgreSQL",
+        frame="#c9ccbd",
+        side="left",
+    ),
     "prepka": dict(
         name="Prepka",
         desc="A weekly menu, shopping list and cooking plan that fit your calories and budget.",
         stack="TypeScript · React · Supabase",
         frame="#cfc4b6",
-        side="left",
+        side="right",
     ),
     "na-sluh": dict(
         name="Na sluh",
         desc="Four questions, three picks of what to listen to. One HTML file, works offline.",
         stack="JavaScript · PWA",
         frame="#4a3d35",
-        side="right",
+        side="left",
     ),
 }
 
