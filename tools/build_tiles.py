@@ -94,14 +94,14 @@ PROJECTS = {
         desc="A weekly menu, shopping list and cooking plan that fit your calories and budget.",
         stack="TypeScript · React · Supabase",
         frame="#cfc4b6",
-        side="right",
+        side="full",
     ),
     "na-sluh": dict(
         name="Na sluh",
         desc="Four questions, three picks of what to listen to. One HTML file, works offline.",
         stack="JavaScript · PWA",
         frame="#4a3d35",
-        side="left",
+        side="right",
     ),
 }
 
@@ -143,26 +143,29 @@ def raster(svg, name, w, h):
 
 
 def wide(key, p, theme):
-    t, pw = Type(), 148
-    px = W - PAD - pw
+    full = p["side"] == "full"
+    w, gap = (2 * (W + GAP), 0) if full else (W, GAP)
+    t, pw = Type(), 232 if full else 148
+    px = w - PAD - pw
     body = [t.text(PAD, PAD + 20, p["name"], 28, "x", 700)]
-    for i, ln in enumerate(t.wrap(p["desc"], 14, px - PAD - 16)):
+    for i, ln in enumerate(t.wrap(p["desc"], 14, 420 if full else px - PAD - 16)):
         body.append(t.text(PAD, 84 + i * 20, ln, 14, "m"))
     body.append(t.text(PAD, H - PAD - 30, p["stack"], 12, "a", 700))
     body.append(t.text(PAD, H - PAD, "Try it \u2192", 13, "b", 700))
-    save(key, p, theme, t, body, W, H, GAP, phone(key, p, px, PAD, pw))
+    save(key, p, theme, t, body, w, H, gap, phone(key, p, px, PAD, pw))
 
 
 def narrow(key, p, theme):
-    t, col = Type(), NW - 2 * NPAD
+    w, h, gap = (2 * (NW + NGAP), 160, 0) if p["side"] == "full" else (NW, NH, NGAP)
+    t, col = Type(), w - 2 * NPAD
     body = [t.text(NPAD, NPAD + 16, p["name"], 22, "x", 700)]
     for i, ln in enumerate(t.wrap(p["desc"], 13, col)):
         body.append(t.text(NPAD, 58 + i * 18, ln, 13, "m"))
     stack = t.wrap(p["stack"].replace(" · ", ", "), 12, col)
     for i, ln in enumerate(stack):
-        body.append(t.text(NPAD, NH - NPAD - 28 - (len(stack) - 1 - i) * 16, ln, 12, "a", 700))
-    body.append(t.text(NPAD, NH - NPAD, "Try it \u2192", 13, "b", 700))
-    save(key, p, theme, t, body, NW, NH, NGAP, suffix="-narrow")
+        body.append(t.text(NPAD, h - NPAD - 28 - (len(stack) - 1 - i) * 16, ln, 12, "a", 700))
+    body.append(t.text(NPAD, h - NPAD, "Try it \u2192", 13, "b", 700))
+    save(key, p, theme, t, body, w, h, gap, suffix="-narrow")
 
 
 if __name__ == "__main__":
